@@ -1,138 +1,202 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_card"
-    android:orientation="vertical"
-    android:padding="18dp">
+    android:background="@drawable/bg_card">
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/properties_title"
-        android:textColor="@color/primary_text"
-        android:textSize="16sp"
-        android:textStyle="bold" />
+        android:orientation="vertical"
+        android:padding="18dp">
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginVertical="10dp"
-        android:background="@color/border" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/properties_title"
+            android:textColor="@color/primary_text"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
-    <!-- Filename -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/prop_filename"
-        android:textColor="@color/secondary_text"
-        android:textSize="11sp" />
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="10dp"
+            android:background="@color/border" />
 
-    <TextView
-        android:id="@+id/tv_prop_filename"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:layout_marginBottom="10dp"
-        android:textColor="@color/primary_text"
-        android:textIsSelectable="true"
-        android:textSize="13sp" />
+        <!-- Name -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/prop_filename"
+            android:textColor="@color/secondary_text"
+            android:textSize="11sp" />
 
-    <!-- Full Path -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/prop_full_path"
-        android:textColor="@color/secondary_text"
-        android:textSize="11sp" />
+        <TextView
+            android:id="@+id/tv_prop_filename"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="10dp"
+            android:textColor="@color/primary_text"
+            android:textIsSelectable="true"
+            android:textSize="13sp" />
 
-    <TextView
-        android:id="@+id/tv_prop_path"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:layout_marginBottom="10dp"
-        android:textColor="@color/primary_text"
-        android:textIsSelectable="true"
-        android:textSize="12sp" />
+        <!-- Full Path -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/prop_full_path"
+            android:textColor="@color/secondary_text"
+            android:textSize="11sp" />
 
-    <!-- Extension -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/prop_extension"
-        android:textColor="@color/secondary_text"
-        android:textSize="11sp" />
+        <TextView
+            android:id="@+id/tv_prop_path"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="10dp"
+            android:textColor="@color/primary_text"
+            android:textIsSelectable="true"
+            android:textSize="12sp" />
 
-    <TextView
-        android:id="@+id/tv_prop_extension"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:layout_marginBottom="10dp"
-        android:textColor="@color/primary_text"
-        android:textSize="13sp" />
+        <!-- File Type -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/prop_type"
+            android:textColor="@color/secondary_text"
+            android:textSize="11sp" />
 
-    <!-- File Size -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/prop_size"
-        android:textColor="@color/secondary_text"
-        android:textSize="11sp" />
+        <TextView
+            android:id="@+id/tv_prop_type"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="10dp"
+            android:textColor="@color/primary_text"
+            android:textSize="13sp" />
 
-    <TextView
-        android:id="@+id/tv_prop_size"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:layout_marginBottom="10dp"
-        android:textColor="@color/primary_text"
-        android:textSize="13sp" />
+        <!-- Extension -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/prop_extension"
+            android:textColor="@color/secondary_text"
+            android:textSize="11sp" />
 
-    <!-- Last Modified Date -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/prop_modified"
-        android:textColor="@color/secondary_text"
-        android:textSize="11sp" />
+        <TextView
+            android:id="@+id/tv_prop_extension"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="10dp"
+            android:textColor="@color/primary_text"
+            android:textSize="13sp" />
 
-    <TextView
-        android:id="@+id/tv_prop_modified"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:layout_marginBottom="10dp"
-        android:textColor="@color/primary_text"
-        android:textSize="13sp" />
+        <!-- Is Directory -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/prop_is_directory"
+            android:textColor="@color/secondary_text"
+            android:textSize="11sp" />
 
-    <!-- File Type -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/prop_type"
-        android:textColor="@color/secondary_text"
-        android:textSize="11sp" />
+        <TextView
+            android:id="@+id/tv_prop_is_dir"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="10dp"
+            android:textColor="@color/primary_text"
+            android:textSize="13sp" />
 
-    <TextView
-        android:id="@+id/tv_prop_type"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:layout_marginBottom="14dp"
-        android:textColor="@color/primary_text"
-        android:textSize="13sp" />
+        <!-- Size -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/prop_size"
+            android:textColor="@color/secondary_text"
+            android:textSize="11sp" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_prop_close"
-        android:layout_width="wrap_content"
-        android:layout_height="38dp"
-        android:layout_gravity="end"
-        android:backgroundTint="@color/accent"
-        android:text="@string/btn_close"
-        android:textAllCaps="false"
-        android:textColor="@color/primary_text"
-        android:textSize="13sp" />
+        <TextView
+            android:id="@+id/tv_prop_size"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="10dp"
+            android:textColor="@color/primary_text"
+            android:textSize="13sp" />
 
-</LinearLayout>
+        <!-- Directory Contents (Visible only for directories) -->
+        <LinearLayout
+            android:id="@+id/layout_prop_contents_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/prop_contents"
+                android:textColor="@color/secondary_text"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/tv_prop_contents"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:layout_marginBottom="10dp"
+                android:textColor="@color/primary_text"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Last Modified Date -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/prop_modified"
+            android:textColor="@color/secondary_text"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tv_prop_modified"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="10dp"
+            android:textColor="@color/primary_text"
+            android:textSize="13sp" />
+
+        <!-- Read / Write Accessibility -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/prop_permissions"
+            android:textColor="@color/secondary_text"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tv_prop_permissions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="14dp"
+            android:textColor="@color/primary_text"
+            android:textSize="13sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_prop_close"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:layout_gravity="end"
+            android:backgroundTint="@color/accent"
+            android:text="@string/btn_close"
+            android:textAllCaps="false"
+            android:textColor="@color/primary_text"
+            android:textSize="13sp" />
+
+    </LinearLayout>
+</ScrollView>

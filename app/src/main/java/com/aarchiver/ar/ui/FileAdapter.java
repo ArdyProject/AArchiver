@@ -14,38 +14,40 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.aarchiver.ar.R;
+import com.aarchiver.ar.fs.FileClipboardManager;
+import com.aarchiver.ar.fs.SelectionManager;
 import com.aarchiver.ar.model.FileItem;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 
 /**
- * High-performance RecyclerView adapter for folders and files with Phase 1
- * single-tap and long-press multi-selection support.
+ * High-performance RecyclerView adapter for folders and files with Phase 2
+ * SelectionManager integration and visual cut-item state feedback.
  */
 public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder> {
 
     public interface OnItemInteractionListener {
         void onItemClick(FileItem item);
         void onItemLongClick(FileItem item);
-        void onSelectionChanged(int selectedCount, boolean inSelectionMode);
     }
 
     private final Context context;
     private final List<FileItem> items = new ArrayList<>();
-    private final Set<String> selectedPaths = new HashSet<>();
+    private final SelectionManager selectionManager;
     private final OnItemInteractionListener listener;
     private final SimpleDateFormat dateFormat =
             new SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault());
-    private boolean selectionMode = false;
 
-    public FileAdapter(Context context, OnItemInteractionListener listener) {
+    public FileAdapter(
+            Context context,
+            SelectionManager selectionManager,
+            OnItemInteractionListener listener) {
         this.context = context;
+        this.selectionManager = selectionManager;
         this.listener = listener;
     }
 
@@ -54,79 +56,12 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
         if (newItems != null) {
             items.addAll(newItems);
         }
-        if (selectionMode) {
-            Set<String> validPaths = new HashSet<>();
-            for (FileItem item : items) {
-                if (selectedPaths.contains(item.getPath())) {
-                    validPaths.add(item.getPath());
-                }
-            }
-            selectedPaths.clear();
-            selectedPaths.addAll(validPaths);
-            if (selectedPaths.isEmpty()) {
-                selectionMode = false;
-            }
-            notifySelectionState();
-        }
+        selectionManager.reconcileWithItems(items);
         notifyDataSetChanged();
     }
 
     public List<FileItem> getCurrentItems() {
         return items;
-    }
-
-    public boolean isSelectionMode() {
-        return selectionMode;
-    }
-
-    public int getSelectedCount() {
-        return selectedPaths.size();
-    }
-
-    public void enterSelectionWith(FileItem item) {
-        selectionMode = true;
-        selectedPaths.add(item.getPath());
-        notifyDataSetChanged();
-        notifySelectionState();
-    }
-
-    public void toggleSelection(FileItem item) {
-        String path = item.getPath();
-        if (selectedPaths.contains(path)) {
-            selectedPaths.remove(path);
-        } else {
-            selectedPaths.add(path);
-        }
-
-        if (selectedPaths.isEmpty()) {
-            selectionMode = false;
-        }
-        notifyDataSetChanged();
-        notifySelectionState();
-    }
-
-    public void selectAll() {
-        if (items.isEmpty()) return;
-        selectionMode = true;
-        selectedPaths.clear();
-        for (FileItem item : items) {
-            selectedPaths.add(item.getPath());
-        }
-        notifyDataSetChanged();
-        notifySelectionState();
-    }
-
-    public void clearSelection() {
-        selectedPaths.clear();
-        selectionMode = false;
-        notifyDataSetChanged();
-        notifySelectionState();
-    }
-
-    private void notifySelectionState() {
-        if (listener != null) {
-            listener.onSelectionChanged(selectedPaths.size(), selectionMode);
-        }
     }
 
     @NonNull
@@ -140,7 +75,8 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
     @Override
     public void onBindViewHolder(@NonNull FileViewHolder holder, int position) {
         FileItem item = items.get(position);
-        boolean isSelected = selectedPaths.contains(item.getPath());
+        boolean isSelected = selectionManager.isSelected(item.getPath());
+        boolean isCut = FileClipboardManager.getInstance().isCutPath(item.getPath());
 
         holder.tvName.setText(item.getName());
         holder.tvDate.setText(dateFormat.format(new Date(item.getLastModified())));
@@ -161,6 +97,9 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
             holder.ivIcon.setImageResource(getIconForCategory(item.getCategory()));
             holder.ivIcon.setColorFilter(ContextCompat.getColor(context, R.color.icon_neutral));
         }
+
+        // Visual dimming for items currently queued in Cut clipboard
+        holder.container.setAlpha(isCut ? 0.55f : 1.0f);
 
         if (isSelected) {
             holder.container.setBackgroundResource(R.drawable.bg_item_selected);

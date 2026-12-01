@@ -24,13 +24,19 @@
 
     <!-- Properties Dialog -->
     <string name="properties_title">Properties</string>
-    <string name="prop_filename">Filename</string>
+    <string name="prop_filename">Name</string>
     <string name="prop_full_path">Full Path</string>
     <string name="prop_extension">Extension</string>
-    <string name="prop_size">File Size</string>
+    <string name="prop_size">Size</string>
     <string name="prop_modified">Last Modified</string>
     <string name="prop_type">File Type</string>
+    <string name="prop_is_directory">Is Directory</string>
+    <string name="prop_contents">Contents</string>
+    <string name="prop_permissions">Accessibility</string>
     <string name="prop_no_extension">None</string>
+    <string name="prop_calculating">Calculating…</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
     <string name="btn_close">Close</string>
 
     <!-- FAB Actions -->
@@ -47,10 +53,72 @@
     <string name="folder_created">Folder created</string>
     <string name="file_created">File created</string>
 
-    <!-- Selection Mode -->
+    <!-- Selection Mode & Contextual Toolbar -->
     <string name="selected_count">%1$d selected</string>
-    <string name="select_all">Select all</string>
+    <string name="select_all">Select All</string>
+    <string name="deselect_all">Deselect All</string>
     <string name="clear_selection">Clear selection</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_cut">Cut</string>
+    <string name="action_move">Move</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_share">Share</string>
+    <string name="action_more">More</string>
+    <string name="action_rename">Rename</string>
+
+    <!-- Clipboard Banner -->
+    <string name="btn_paste">Paste</string>
+    <string name="clear_clipboard">Clear clipboard</string>
+    <string name="clipboard_copied_single">1 item copied — navigate and tap Paste</string>
+    <string name="clipboard_copied_multi">%1$d items copied — navigate and tap Paste</string>
+    <string name="clipboard_cut_single">1 item cut — navigate and tap Paste</string>
+    <string name="clipboard_cut_multi">%1$d items cut — navigate and tap Paste</string>
+
+    <!-- Rename Dialog -->
+    <string name="rename_title">Rename</string>
+    <string name="btn_rename">Rename</string>
+    <string name="cb_edit_extension">Edit file extension</string>
+    <string name="rename_overwrite_title">Replace Existing Item?</string>
+    <string name="rename_overwrite_message">An item named "%1$s" already exists in this directory. Do you want to replace it?</string>
+    <string name="btn_replace">Replace</string>
+
+    <!-- Delete Confirmation Dialog -->
+    <string name="delete_confirm_single">Delete "%1$s"?</string>
+    <string name="delete_confirm_multi">Delete %1$d items?</string>
+    <string name="delete_permanent_warning">This action is permanent and cannot be undone. Folders and all their contents will be removed.</string>
+
+    <!-- Move To Dialog -->
+    <string name="move_to_title_single">Move 1 item to…</string>
+    <string name="move_to_title_multi">Move %1$d items to…</string>
+    <string name="btn_move_here">Move Here</string>
+    <string name="move_up_desc">Go to parent directory</string>
+    <string name="move_no_subfolders">No subfolders in this directory</string>
+
+    <!-- File Conflict Dialog -->
+    <string name="conflict_title">Item Already Exists</string>
+    <string name="conflict_message">"%1$s" already exists in the destination directory.</string>
+    <string name="conflict_source_label">Source:</string>
+    <string name="conflict_dest_label">Existing:</string>
+    <string name="conflict_apply_all">Apply to all remaining conflicts</string>
+    <string name="conflict_replace">Replace</string>
+    <string name="conflict_rename">Rename Automatically</string>
+    <string name="conflict_skip">Skip</string>
+    <string name="conflict_cancel">Cancel Operation</string>
+
+    <!-- Operation Progress Dialog -->
+    <string name="op_copying">Copying items…</string>
+    <string name="op_moving">Moving items…</string>
+    <string name="op_deleting">Deleting items…</string>
+    <string name="op_cancelling">Cancelling…</string>
+    <string name="op_source_prefix">From: %1$s</string>
+    <string name="op_dest_prefix">To: %1$s</string>
+
+    <!-- Share Messages -->
+    <string name="share_folder_unsupported_title">Cannot Share Folders Directly</string>
+    <string name="share_folder_unsupported_msg">Folders cannot be shared directly as ordinary files. Archive compression for sharing folders will be supported in Phase 3.</string>
+    <string name="share_mixed_msg">Folders cannot be shared directly (archive support belongs to Phase 3). Do you want to share the %1$d selected file(s) only?</string>
+    <string name="btn_share_files_only">Share Files Only</string>
+    <string name="btn_ok">OK</string>
 
     <!-- Sorting -->
     <string name="sort_title">Sort Files</string>

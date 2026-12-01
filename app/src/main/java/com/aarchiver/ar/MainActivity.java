@@ -14,6 +14,7 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.ProgressBar;
 import android.widget.RadioGroup;
 import android.widget.TextView;
@@ -27,15 +28,22 @@ import androidx.core.content.FileProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.aarchiver.ar.fs.FileClipboardManager;
+import com.aarchiver.ar.fs.FileCopyManager.OperationSummary;
 import com.aarchiver.ar.fs.FileCreation;
 import com.aarchiver.ar.fs.FileManager;
 import com.aarchiver.ar.fs.FileNavigation;
+import com.aarchiver.ar.fs.FileOperationManager;
 import com.aarchiver.ar.fs.FileProperties;
+import com.aarchiver.ar.fs.FileRenameManager;
+import com.aarchiver.ar.fs.FileShareManager;
+import com.aarchiver.ar.fs.SelectionManager;
 import com.aarchiver.ar.model.FileItem;
 import com.aarchiver.ar.system.RamInfo;
 import com.aarchiver.ar.system.StorageInfo;
 import com.aarchiver.ar.ui.BreadcrumbAdapter;
 import com.aarchiver.ar.ui.FileAdapter;
+import com.aarchiver.ar.ui.MoveToDialog;
 import com.aarchiver.ar.util.PermissionManager;
 import com.aarchiver.ar.util.PreferencesManager;
 import com.aarchiver.ar.util.PreferencesManager.SortMode;
@@ -44,29 +52,39 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Main screen of AArchiver (Phase 1).
- * Launches directly into /storage/emulated/0 with real Storage/RAM telemetry,
- * directory navigation, breadcrumb jumping, single-tap actions, long-press selection,
- * file/folder creation, and persistent sorting.
+ * Main screen of AArchiver (Phase 2).
+ * Integrates Phase 1 core browsing/telemetry with multi-selection, contextual action toolbar,
+ * Copy/Cut/Paste clipboard, Move To folder picker, recursive Delete, Rename with extension
+ * preservation, native FileProvider Share, and enhanced Properties with recursive folder stats.
  */
 public class MainActivity extends AppCompatActivity implements
         FileAdapter.OnItemInteractionListener,
-        BreadcrumbAdapter.OnBreadcrumbClickListener {
+        BreadcrumbAdapter.OnBreadcrumbClickListener,
+        SelectionManager.OnSelectionStateListener,
+        FileClipboardManager.OnClipboardChangeListener {
 
     private FileManager fileManager;
     private FileNavigation fileNavigation;
     private PreferencesManager preferencesManager;
+    private SelectionManager selectionManager;
+    private FileOperationManager fileOperationManager;
 
     private MaterialToolbar toolbarMain;
     private LinearLayout layoutSelectionBar;
     private TextView tvSelectionCount;
+
+    private LinearLayout layoutClipboardBar;
+    private TextView tvClipboardStatus;
 
     private RecyclerView rvBreadcrumbs;
     private BreadcrumbAdapter breadcrumbAdapter;
@@ -102,10 +120,15 @@ public class MainActivity extends AppCompatActivity implements
         fileManager = new FileManager();
         fileNavigation = new FileNavigation();
         preferencesManager = new PreferencesManager(this);
+        selectionManager = new SelectionManager(this);
+        fileOperationManager = new FileOperationManager();
+
+        FileClipboardManager.getInstance().setListener(this);
 
         initPermissionLaunchers();
         initViews();
         setupBackNavigation();
+        updateClipboardBanner();
         refreshSystemMetrics();
         loadCurrentDirectory();
     }
@@ -114,6 +137,7 @@ public class MainActivity extends AppCompatActivity implements
     protected void onResume() {
         super.onResume();
         refreshSystemMetrics();
+        updateClipboardBanner();
         if (PermissionManager.hasStoragePermission(this)
                 && layoutPermissionState.getVisibility() == View.VISIBLE) {
             loadCurrentDirectory();
@@ -123,8 +147,12 @@ public class MainActivity extends AppCompatActivity implements
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        FileClipboardManager.getInstance().setListener(null);
         if (fileManager != null) {
             fileManager.shutdown();
+        }
+        if (fileOperationManager != null) {
+            fileOperationManager.shutdown();
         }
     }
 
@@ -146,11 +174,30 @@ public class MainActivity extends AppCompatActivity implements
 
         layoutSelectionBar = findViewById(R.id.layout_selection_bar);
         tvSelectionCount = findViewById(R.id.tv_selection_count);
-        ImageButton btnCloseSelection = findViewById(R.id.btn_close_selection);
-        ImageButton btnSelectAll = findViewById(R.id.btn_select_all);
 
-        btnCloseSelection.setOnClickListener(v -> fileAdapter.clearSelection());
-        btnSelectAll.setOnClickListener(v -> fileAdapter.selectAll());
+        ImageButton btnCloseSelection = findViewById(R.id.btn_close_selection);
+        ImageButton btnCopy = findViewById(R.id.btn_action_copy);
+        ImageButton btnCut = findViewById(R.id.btn_action_cut);
+        ImageButton btnMove = findViewById(R.id.btn_action_move);
+        ImageButton btnDelete = findViewById(R.id.btn_action_delete);
+        ImageButton btnShare = findViewById(R.id.btn_action_share);
+        ImageButton btnMore = findViewById(R.id.btn_action_more);
+
+        btnCloseSelection.setOnClickListener(v -> selectionManager.clearSelection());
+        btnCopy.setOnClickListener(v -> handleCopySelected());
+        btnCut.setOnClickListener(v -> handleCutSelected());
+        btnMove.setOnClickListener(v -> handleMoveSelected());
+        btnDelete.setOnClickListener(v -> handleDeleteSelected());
+        btnShare.setOnClickListener(v -> handleShareSelected());
+        btnMore.setOnClickListener(this::showSelectionMoreMenu);
+
+        layoutClipboardBar = findViewById(R.id.layout_clipboard_bar);
+        tvClipboardStatus = findViewById(R.id.tv_clipboard_status);
+        MaterialButton btnClipboardPaste = findViewById(R.id.btn_clipboard_paste);
+        ImageButton btnClipboardClear = findViewById(R.id.btn_clipboard_clear);
+
+        btnClipboardPaste.setOnClickListener(v -> handlePasteClipboard());
+        btnClipboardClear.setOnClickListener(v -> FileClipboardManager.getInstance().clear());
 
         rvBreadcrumbs = findViewById(R.id.rv_breadcrumbs);
         rvBreadcrumbs.setLayoutManager(
@@ -171,7 +218,7 @@ public class MainActivity extends AppCompatActivity implements
         tvCurrentPath = findViewById(R.id.tv_current_path);
         rvFiles = findViewById(R.id.rv_files);
         rvFiles.setLayoutManager(new LinearLayoutManager(this));
-        fileAdapter = new FileAdapter(this, this);
+        fileAdapter = new FileAdapter(this, selectionManager, this);
         rvFiles.setAdapter(fileAdapter);
 
         pbLoading = findViewById(R.id.pb_loading);
@@ -199,8 +246,8 @@ public class MainActivity extends AppCompatActivity implements
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (fileAdapter.isSelectionMode()) {
-                    fileAdapter.clearSelection();
+                if (selectionManager.isSelectionMode()) {
+                    selectionManager.clearSelection();
                     return;
                 }
                 if (fileNavigation.navigateUp()) {
@@ -301,13 +348,14 @@ public class MainActivity extends AppCompatActivity implements
     }
 
     // =========================================================================
-    // FileAdapter Callbacks (Single Tap, Long Press, Selection Mode)
+    // FileAdapter, SelectionManager & Clipboard Callbacks
     // =========================================================================
 
     @Override
     public void onItemClick(FileItem item) {
-        if (fileAdapter.isSelectionMode()) {
-            fileAdapter.toggleSelection(item);
+        if (selectionManager.isSelectionMode()) {
+            selectionManager.toggleSelection(item);
+            fileAdapter.notifyDataSetChanged();
             return;
         }
 
@@ -321,11 +369,12 @@ public class MainActivity extends AppCompatActivity implements
 
     @Override
     public void onItemLongClick(FileItem item) {
-        if (!fileAdapter.isSelectionMode()) {
-            fileAdapter.enterSelectionWith(item);
+        if (!selectionManager.isSelectionMode()) {
+            selectionManager.enterSelection(item);
         } else {
-            fileAdapter.toggleSelection(item);
+            selectionManager.toggleSelection(item);
         }
+        fileAdapter.notifyDataSetChanged();
     }
 
     @Override
@@ -338,6 +387,38 @@ public class MainActivity extends AppCompatActivity implements
             layoutSelectionBar.setVisibility(View.GONE);
             toolbarMain.setVisibility(View.VISIBLE);
         }
+        if (fileAdapter != null) {
+            fileAdapter.notifyDataSetChanged();
+        }
+    }
+
+    @Override
+    public void onClipboardChanged() {
+        updateClipboardBanner();
+        if (fileAdapter != null) {
+            fileAdapter.notifyDataSetChanged();
+        }
+    }
+
+    private void updateClipboardBanner() {
+        if (layoutClipboardBar == null) return;
+        FileClipboardManager clipboard = FileClipboardManager.getInstance();
+        if (!clipboard.hasItems()) {
+            layoutClipboardBar.setVisibility(View.GONE);
+            return;
+        }
+        int count = clipboard.getItemCount();
+        FileClipboardManager.Mode mode = clipboard.getMode();
+        if (mode == FileClipboardManager.Mode.COPY) {
+            tvClipboardStatus.setText(count == 1
+                    ? getString(R.string.clipboard_copied_single)
+                    : getString(R.string.clipboard_copied_multi, count));
+        } else {
+            tvClipboardStatus.setText(count == 1
+                    ? getString(R.string.clipboard_cut_single)
+                    : getString(R.string.clipboard_cut_multi, count));
+        }
+        layoutClipboardBar.setVisibility(View.VISIBLE);
     }
 
     // =========================================================================
@@ -346,13 +427,348 @@ public class MainActivity extends AppCompatActivity implements
 
     @Override
     public void onBreadcrumbClick(FileNavigation.BreadcrumbSegment segment) {
-        if (fileAdapter.isSelectionMode()) {
-            fileAdapter.clearSelection();
+        if (selectionManager.isSelectionMode()) {
+            selectionManager.clearSelection();
         }
         if (!segment.fullPath.equals(fileNavigation.getCurrentPath())) {
             fileNavigation.navigateTo(segment.fullPath);
             loadCurrentDirectory();
         }
+    }
+
+    // =========================================================================
+    // Contextual Selection Toolbar Operations (Copy, Cut, Move, Delete, Share, More)
+    // =========================================================================
+
+    private void handleCopySelected() {
+        List<String> paths = selectionManager.getSelectedPaths();
+        if (paths.isEmpty()) return;
+        FileClipboardManager.getInstance().copy(paths);
+        selectionManager.clearSelection();
+        Toast.makeText(
+                this,
+                paths.size() == 1
+                        ? "1 item copied to clipboard"
+                        : paths.size() + " items copied to clipboard",
+                Toast.LENGTH_SHORT
+        ).show();
+    }
+
+    private void handleCutSelected() {
+        List<String> paths = selectionManager.getSelectedPaths();
+        if (paths.isEmpty()) return;
+        FileClipboardManager.getInstance().cut(paths);
+        selectionManager.clearSelection();
+        Toast.makeText(
+                this,
+                paths.size() == 1
+                        ? "1 item cut to clipboard"
+                        : paths.size() + " items cut to clipboard",
+                Toast.LENGTH_SHORT
+        ).show();
+    }
+
+    private void handlePasteClipboard() {
+        FileClipboardManager clipboard = FileClipboardManager.getInstance();
+        if (!clipboard.hasItems()) return;
+
+        List<String> sourcePaths = clipboard.getSourcePaths();
+        FileClipboardManager.Mode mode = clipboard.getMode();
+        File destDir = new File(fileNavigation.getCurrentPath());
+
+        if (mode == FileClipboardManager.Mode.COPY) {
+            fileOperationManager.executeCopy(this, sourcePaths, destDir, summary -> {
+                showOperationSummaryFeedback("Copied", summary);
+                refreshSystemMetrics();
+                loadCurrentDirectory();
+            });
+        } else if (mode == FileClipboardManager.Mode.CUT) {
+            fileOperationManager.executeMove(this, sourcePaths, destDir, summary -> {
+                if (!summary.cancelled && summary.failedCount == 0 && summary.errorMessage == null) {
+                    FileClipboardManager.getInstance().clear();
+                }
+                showOperationSummaryFeedback("Moved", summary);
+                refreshSystemMetrics();
+                loadCurrentDirectory();
+            });
+        }
+    }
+
+    private void handleMoveSelected() {
+        List<String> paths = selectionManager.getSelectedPaths();
+        if (paths.isEmpty()) return;
+
+        MoveToDialog.show(this, fileNavigation.getCurrentPath(), paths, destinationDir -> {
+            selectionManager.clearSelection();
+            fileOperationManager.executeMove(this, paths, destinationDir, summary -> {
+                showOperationSummaryFeedback("Moved", summary);
+                refreshSystemMetrics();
+                loadCurrentDirectory();
+            });
+        });
+    }
+
+    private void handleDeleteSelected() {
+        List<FileItem> selectedItems = selectionManager.getSelectedItems(fileAdapter.getCurrentItems());
+        if (selectedItems.isEmpty()) return;
+
+        View view = LayoutInflater.from(this).inflate(R.layout.dialog_confirm_delete, null);
+        TextView tvTitle = view.findViewById(R.id.tv_delete_title);
+        TextView tvItemsList = view.findViewById(R.id.tv_delete_items_list);
+        MaterialButton btnCancel = view.findViewById(R.id.btn_delete_cancel);
+        MaterialButton btnConfirm = view.findViewById(R.id.btn_delete_confirm);
+
+        int count = selectedItems.size();
+        tvTitle.setText(count == 1
+                ? getString(R.string.delete_confirm_single, selectedItems.get(0).getName())
+                : getString(R.string.delete_confirm_multi, count));
+
+        StringBuilder sb = new StringBuilder();
+        int maxPreview = Math.min(count, 10);
+        for (int i = 0; i < maxPreview; i++) {
+            FileItem item = selectedItems.get(i);
+            sb.append("• ").append(item.getName());
+            if (item.isDirectory()) {
+                sb.append(" (Folder)");
+            }
+            if (i < maxPreview - 1) {
+                sb.append("
+");
+            }
+        }
+        if (count > maxPreview) {
+            sb.append("
+…and ").append(count - maxPreview).append(" more");
+        }
+        tvItemsList.setText(sb.toString());
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(view)
+                .create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+        btnConfirm.setOnClickListener(v -> {
+            dialog.dismiss();
+            List<String> targetPaths = selectionManager.getSelectedPaths();
+            selectionManager.clearSelection();
+
+            // Clear clipboard if deleted paths overlap with clipboard
+            FileClipboardManager clipboard = FileClipboardManager.getInstance();
+            if (clipboard.hasItems()) {
+                for (String p : targetPaths) {
+                    if (clipboard.getSourcePaths().contains(p)) {
+                        clipboard.clear();
+                        break;
+                    }
+                }
+            }
+
+            fileOperationManager.executeDelete(this, targetPaths, summary -> {
+                showOperationSummaryFeedback("Deleted", summary);
+                refreshSystemMetrics();
+                loadCurrentDirectory();
+            });
+        });
+
+        dialog.show();
+    }
+
+    private void handleShareSelected() {
+        List<FileItem> selectedItems = selectionManager.getSelectedItems(fileAdapter.getCurrentItems());
+        if (selectedItems.isEmpty()) return;
+        FileShareManager.shareSelection(this, selectedItems);
+    }
+
+    private void showSelectionMoreMenu(View anchor) {
+        PopupMenu popup = new PopupMenu(this, anchor);
+        popup.getMenuInflater().inflate(R.menu.menu_selection_more, popup.getMenu());
+
+        int count = selectionManager.getSelectedCount();
+        MenuItem renameItem = popup.getMenu().findItem(R.id.action_sel_rename);
+        if (renameItem != null) {
+            renameItem.setVisible(count == 1);
+            renameItem.setEnabled(count == 1);
+        }
+
+        popup.setOnMenuItemClickListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.action_sel_rename) {
+                List<FileItem> selected = selectionManager.getSelectedItems(fileAdapter.getCurrentItems());
+                if (selected.size() == 1) {
+                    showRenameDialog(selected.get(0));
+                }
+                return true;
+            } else if (id == R.id.action_sel_properties) {
+                List<FileItem> selected = selectionManager.getSelectedItems(fileAdapter.getCurrentItems());
+                if (selected.size() == 1) {
+                    showPropertiesDialog(selected.get(0));
+                } else if (selected.size() > 1) {
+                    showMultiPropertiesDialog(selected);
+                }
+                return true;
+            } else if (id == R.id.action_sel_select_all) {
+                selectionManager.selectAll(fileAdapter.getCurrentItems());
+                return true;
+            } else if (id == R.id.action_sel_deselect_all) {
+                selectionManager.deselectAll();
+                return true;
+            }
+            return false;
+        });
+
+        popup.show();
+    }
+
+    private void showOperationSummaryFeedback(String actionVerb, OperationSummary summary) {
+        if (summary == null) return;
+        if (summary.errorMessage != null) {
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.app_name)
+                    .setMessage(summary.errorMessage)
+                    .setPositiveButton(R.string.btn_ok, null)
+                    .show();
+            return;
+        }
+        if (summary.cancelled) {
+            Toast.makeText(
+                    this,
+                    actionVerb + " cancelled (" + summary.successCount + " completed)",
+                    Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
+
+        StringBuilder msg = new StringBuilder();
+        msg.append(actionVerb).append(" ").append(summary.successCount).append(" item");
+        if (summary.successCount != 1) msg.append("s");
+        if (summary.skippedCount > 0) {
+            msg.append(", ").append(summary.skippedCount).append(" skipped");
+        }
+        if (summary.failedCount > 0) {
+            msg.append(", ").append(summary.failedCount).append(" failed");
+        }
+        Toast.makeText(this, msg.toString(), Toast.LENGTH_SHORT).show();
+    }
+
+    // =========================================================================
+    // Rename Dialog (with Default Extension Preservation)
+    // =========================================================================
+
+    private void showRenameDialog(FileItem item) {
+        View view = LayoutInflater.from(this).inflate(R.layout.dialog_rename, null);
+        TextView tvSubtitle = view.findViewById(R.id.tv_rename_subtitle);
+        EditText etInput = view.findViewById(R.id.et_rename_input);
+        TextView tvExtSuffix = view.findViewById(R.id.tv_rename_ext_suffix);
+        CheckBox cbEditExtension = view.findViewById(R.id.cb_edit_extension);
+        TextView tvError = view.findViewById(R.id.tv_rename_error);
+        MaterialButton btnCancel = view.findViewById(R.id.btn_rename_cancel);
+        MaterialButton btnConfirm = view.findViewById(R.id.btn_rename_confirm);
+
+        final String originalName = item.getName();
+        final boolean isFileWithExt = !item.isDirectory() && !item.getExtension().isEmpty();
+        final String dotExtension = isFileWithExt ? "." + item.getExtension() : "";
+        final String baseNameWithoutExt = isFileWithExt
+                ? originalName.substring(0, originalName.length() - dotExtension.length())
+                : originalName;
+
+        tvSubtitle.setText(item.isDirectory() ? "Folder" : "File (" + originalName + ")");
+
+        if (isFileWithExt) {
+            etInput.setText(baseNameWithoutExt);
+            etInput.selectAll();
+            tvExtSuffix.setText(dotExtension);
+            tvExtSuffix.setVisibility(View.VISIBLE);
+            cbEditExtension.setVisibility(View.VISIBLE);
+            cbEditExtension.setChecked(false);
+
+            cbEditExtension.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                tvError.setVisibility(View.GONE);
+                String currentText = etInput.getText().toString();
+                if (isChecked) {
+                    tvExtSuffix.setVisibility(View.GONE);
+                    if (!currentText.endsWith(dotExtension)) {
+                        etInput.setText(currentText + dotExtension);
+                    }
+                    etInput.setSelection(etInput.getText().length());
+                } else {
+                    tvExtSuffix.setVisibility(View.VISIBLE);
+                    if (currentText.endsWith(dotExtension)
+                            && currentText.length() > dotExtension.length()) {
+                        etInput.setText(currentText.substring(
+                                0, currentText.length() - dotExtension.length()));
+                    }
+                    etInput.setSelection(etInput.getText().length());
+                }
+            });
+        } else {
+            etInput.setText(originalName);
+            etInput.selectAll();
+            tvExtSuffix.setVisibility(View.GONE);
+            cbEditExtension.setVisibility(View.GONE);
+        }
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(view)
+                .create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+        btnConfirm.setOnClickListener(v -> {
+            String rawEntered = etInput.getText().toString().trim();
+            final String candidateName;
+            if (isFileWithExt && !cbEditExtension.isChecked()) {
+                if (rawEntered.isEmpty()) {
+                    tvError.setText("Name cannot be empty");
+                    tvError.setVisibility(View.VISIBLE);
+                    return;
+                }
+                candidateName = rawEntered + dotExtension;
+            } else {
+                candidateName = rawEntered;
+            }
+
+            File sourceFile = item.toFile();
+            FileRenameManager.RenameResult result =
+                    FileRenameManager.rename(sourceFile, candidateName, false);
+
+            if (result.success) {
+                dialog.dismiss();
+                selectionManager.clearSelection();
+                Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show();
+                loadCurrentDirectory();
+            } else if (result.requiresOverwriteConfirmation) {
+                new AlertDialog.Builder(this)
+                        .setTitle(R.string.rename_overwrite_title)
+                        .setMessage(getString(R.string.rename_overwrite_message, candidateName))
+                        .setNegativeButton(R.string.btn_cancel, null)
+                        .setPositiveButton(R.string.btn_replace, (d, w) -> {
+                            FileRenameManager.RenameResult overwriteRes =
+                                    FileRenameManager.rename(sourceFile, candidateName, true);
+                            if (overwriteRes.success) {
+                                dialog.dismiss();
+                                selectionManager.clearSelection();
+                                Toast.makeText(this, overwriteRes.message, Toast.LENGTH_SHORT).show();
+                                refreshSystemMetrics();
+                                loadCurrentDirectory();
+                            } else {
+                                tvError.setText(overwriteRes.message);
+                                tvError.setVisibility(View.VISIBLE);
+                            }
+                        })
+                        .show();
+            } else {
+                tvError.setText(result.message);
+                tvError.setVisibility(View.VISIBLE);
+            }
+        });
+
+        dialog.show();
+        etInput.requestFocus();
     }
 
     // =========================================================================
@@ -422,9 +838,35 @@ public class MainActivity extends AppCompatActivity implements
         ((TextView) dialogView.findViewById(R.id.tv_prop_filename)).setText(props.filename);
         ((TextView) dialogView.findViewById(R.id.tv_prop_path)).setText(props.fullPath);
         ((TextView) dialogView.findViewById(R.id.tv_prop_extension)).setText(props.extension);
-        ((TextView) dialogView.findViewById(R.id.tv_prop_size)).setText(props.formattedSize);
-        ((TextView) dialogView.findViewById(R.id.tv_prop_modified)).setText(props.lastModifiedDate);
         ((TextView) dialogView.findViewById(R.id.tv_prop_type)).setText(props.fileType);
+        ((TextView) dialogView.findViewById(R.id.tv_prop_is_dir)).setText(
+                props.isDirectory ? getString(R.string.yes) : getString(R.string.no));
+
+        TextView tvSize = dialogView.findViewById(R.id.tv_prop_size);
+        tvSize.setText(props.formattedSize);
+
+        LinearLayout layoutContentsRow = dialogView.findViewById(R.id.layout_prop_contents_row);
+        TextView tvContents = dialogView.findViewById(R.id.tv_prop_contents);
+
+        ((TextView) dialogView.findViewById(R.id.tv_prop_modified)).setText(props.lastModifiedDate);
+        ((TextView) dialogView.findViewById(R.id.tv_prop_permissions)).setText(props.accessibility);
+
+        final AtomicBoolean cancelStatsRef;
+        if (item.isDirectory()) {
+            layoutContentsRow.setVisibility(View.VISIBLE);
+            tvContents.setText(R.string.prop_calculating);
+            cancelStatsRef = FileProperties.calculateFolderStatsAsync(
+                    this,
+                    Collections.singletonList(item.toFile()),
+                    (formattedSize, formattedContents) -> {
+                        tvSize.setText(formattedSize);
+                        tvContents.setText(formattedContents);
+                    }
+            );
+        } else {
+            layoutContentsRow.setVisibility(View.GONE);
+            cancelStatsRef = null;
+        }
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setView(dialogView)
@@ -434,6 +876,68 @@ public class MainActivity extends AppCompatActivity implements
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         }
 
+        dialog.setOnDismissListener(d -> {
+            if (cancelStatsRef != null) {
+                cancelStatsRef.set(true);
+            }
+        });
+
+        dialogView.findViewById(R.id.btn_prop_close).setOnClickListener(v -> dialog.dismiss());
+        dialog.show();
+    }
+
+    private void showMultiPropertiesDialog(List<FileItem> items) {
+        View dialogView = LayoutInflater.from(this)
+                .inflate(R.layout.dialog_properties, null);
+
+        int files = 0;
+        int folders = 0;
+        List<File> rawFiles = new ArrayList<>(items.size());
+        for (FileItem item : items) {
+            rawFiles.add(item.toFile());
+            if (item.isDirectory()) folders++;
+            else files++;
+        }
+
+        ((TextView) dialogView.findViewById(R.id.tv_prop_filename))
+                .setText(items.size() + " selected items");
+        ((TextView) dialogView.findViewById(R.id.tv_prop_path))
+                .setText(fileNavigation.getCurrentPath());
+        ((TextView) dialogView.findViewById(R.id.tv_prop_extension))
+                .setText(R.string.prop_no_extension);
+        ((TextView) dialogView.findViewById(R.id.tv_prop_type))
+                .setText("Multiple Selection (" + files + " files, " + folders + " folders)");
+        ((TextView) dialogView.findViewById(R.id.tv_prop_is_dir))
+                .setText(folders > 0 ? getString(R.string.yes) : getString(R.string.no));
+
+        TextView tvSize = dialogView.findViewById(R.id.tv_prop_size);
+        tvSize.setText(R.string.prop_calculating);
+
+        LinearLayout layoutContentsRow = dialogView.findViewById(R.id.layout_prop_contents_row);
+        TextView tvContents = dialogView.findViewById(R.id.tv_prop_contents);
+        layoutContentsRow.setVisibility(View.VISIBLE);
+        tvContents.setText(R.string.prop_calculating);
+
+        ((TextView) dialogView.findViewById(R.id.tv_prop_modified)).setText("Multiple timestamps");
+        ((TextView) dialogView.findViewById(R.id.tv_prop_permissions))
+                .setText(FileProperties.resolveAccessibility(new File(fileNavigation.getCurrentPath())));
+
+        AtomicBoolean cancelStatsRef = FileProperties.calculateFolderStatsAsync(
+                this,
+                rawFiles,
+                (formattedSize, formattedContents) -> {
+                    tvSize.setText(formattedSize);
+                    tvContents.setText(formattedContents);
+                }
+        );
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(dialogView)
+                .create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+        dialog.setOnDismissListener(d -> cancelStatsRef.set(true));
         dialogView.findViewById(R.id.btn_prop_close).setOnClickListener(v -> dialog.dismiss());
         dialog.show();
     }
