@@ -329,6 +329,15 @@ public final class ArchiveManager {
         if (!names.add(name)) throw new IOException("Duplicate archive entry: " + name);
         SevenZArchiveEntry entry = out.createArchiveEntry(source, name);
         out.putArchiveEntry(entry);
+        if (source.isDirectory()) {
+            out.closeArchiveEntry();
+            File[] children = source.listFiles();
+            if (children == null) throw new IOException("Cannot read folder: " + source.getName());
+            Arrays.sort(children, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+            for (File child : children) add7zTree(out, child, name + "/" + child.getName(), names,
+                    progress, cancel, processed, total, destinationPath);
+            return;
+        }
         if (source.isFile()) {
             try (InputStream input = new BufferedInputStream(new FileInputStream(source))) {
                 byte[] buffer = new byte[BUFFER_SIZE];
@@ -340,12 +349,6 @@ public final class ArchiveManager {
                     publish(progress, source.getName(), source.getAbsolutePath(), destinationPath, processed[0], total);
                 }
             }
-        } else if (source.isDirectory()) {
-            File[] children = source.listFiles();
-            if (children == null) throw new IOException("Cannot read folder: " + source.getName());
-            Arrays.sort(children, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
-            for (File child : children) add7zTree(out, child, name + "/" + child.getName(), names,
-                    progress, cancel, processed, total, destinationPath);
         }
         out.closeArchiveEntry();
     }

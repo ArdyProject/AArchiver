@@ -20,20 +20,47 @@ import java.util.zip.ZipOutputStream;
 public class ArchiveManagerTest {
     @Rule public TemporaryFolder temporary = new TemporaryFolder();
 
-    @Test public void createAndExtractSupportedFormats() throws Exception {
+    @Test public void zipRoundTrip() throws Exception {
+        roundTrip(directorySource(), ArchiveFormatDetector.Format.ZIP, null);
+    }
+
+    @Test public void sevenZRoundTrip() throws Exception {
+        roundTrip(directorySource(), ArchiveFormatDetector.Format.SEVEN_Z, null);
+    }
+
+    @Test public void tarRoundTrip() throws Exception {
+        roundTrip(directorySource(), ArchiveFormatDetector.Format.TAR, null);
+    }
+
+    @Test public void tarGzipRoundTrip() throws Exception {
+        roundTrip(directorySource(), ArchiveFormatDetector.Format.TAR_GZ, null);
+    }
+
+    @Test public void gzipRoundTrip() throws Exception {
+        roundTrip(textSource(), ArchiveFormatDetector.Format.GZIP, null);
+    }
+
+    @Test public void bzip2RoundTrip() throws Exception {
+        roundTrip(textSource(), ArchiveFormatDetector.Format.BZIP2, null);
+    }
+
+    @Test public void xzRoundTrip() throws Exception {
+        roundTrip(textSource(), ArchiveFormatDetector.Format.XZ, null);
+    }
+
+    private File directorySource() throws Exception {
         File root = temporary.newFolder("source");
         File nested = new File(root, "nested/empty");
         assertTrue(nested.mkdirs());
         File text = new File(root, "nested/message.txt");
         Files.write(text.toPath(), "streaming archive test".getBytes(StandardCharsets.UTF_8));
+        return root;
+    }
 
-        roundTrip(root, ArchiveFormatDetector.Format.ZIP, null);
-        roundTrip(root, ArchiveFormatDetector.Format.SEVEN_Z, null);
-        roundTrip(root, ArchiveFormatDetector.Format.TAR, null);
-        roundTrip(root, ArchiveFormatDetector.Format.TAR_GZ, null);
-        roundTrip(text, ArchiveFormatDetector.Format.GZIP, null);
-        roundTrip(text, ArchiveFormatDetector.Format.BZIP2, null);
-        roundTrip(text, ArchiveFormatDetector.Format.XZ, null);
+    private File textSource() throws Exception {
+        File text = temporary.newFile("message.txt");
+        Files.write(text.toPath(), "streaming archive test".getBytes(StandardCharsets.UTF_8));
+        return text;
     }
 
     @Test public void encryptedZipRoundTripAndWrongPassword() throws Exception {
