@@ -11,7 +11,6 @@ import net.lingala.zip4j.model.ZipParameters;
 import net.lingala.zip4j.model.enums.CompressionLevel;
 import net.lingala.zip4j.model.enums.CompressionMethod;
 import net.lingala.zip4j.model.enums.EncryptionMethod;
-import org.apache.commons.compress.archivers.ArchiveEntry;
 import org.apache.commons.compress.archivers.sevenz.SevenZArchiveEntry;
 import org.apache.commons.compress.archivers.sevenz.SevenZFile;
 import org.apache.commons.compress.archivers.sevenz.SevenZOutputFile;
@@ -218,7 +217,6 @@ public final class ArchiveManager {
         entryParams.setCompressionMethod(params.getCompressionMethod());
         entryParams.setCompressionLevel(params.getCompressionLevel());
         entryParams.setEncryptFiles(params.isEncryptFiles() && !source.isDirectory());
-        entryParams.setSourceExternalStream(true);
         if (entryParams.isEncryptFiles()) entryParams.setEncryptionMethod(params.getEncryptionMethod());
         entryParams.setFileNameInZip(safeName + (source.isDirectory() && !safeName.endsWith("/") ? "/" : ""));
         if (source.isDirectory()) {
@@ -386,7 +384,7 @@ public final class ArchiveManager {
         InputStream raw = new BufferedInputStream(new FileInputStream(archive));
         InputStream decoded = gzip ? new GzipCompressorInputStream(raw, true) : raw;
         try (TarArchiveInputStream tar = new TarArchiveInputStream(decoded)) {
-            ArchiveEntry entry;
+            TarArchiveEntry entry;
             long total = 0;
             while ((entry = tar.getNextEntry()) != null) {
                 checkCancelled(cancel);
