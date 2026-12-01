@@ -663,8 +663,7 @@ public class MainActivity extends AppCompatActivity implements
         StringBuilder previewBuilder = new StringBuilder();
         int maxShown = Math.min(selectedItems.size(), 5);
         for (int i = 0; i < maxShown; i++) {
-            if (i > 0) previewBuilder.append("
-");
+            if (i > 0) previewBuilder.append("\n");
             FileItem item = selectedItems.get(i);
             previewBuilder.append("• ").append(item.getName());
             if (item.isDirectory()) {
@@ -672,8 +671,7 @@ public class MainActivity extends AppCompatActivity implements
             }
         }
         if (selectedItems.size() > maxShown) {
-            previewBuilder.append("
-…and ")
+            previewBuilder.append("\n…and ")
                     .append(selectedItems.size() - maxShown)
                     .append(" more item(s)");
         }

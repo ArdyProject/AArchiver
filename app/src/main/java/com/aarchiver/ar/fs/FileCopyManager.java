@@ -110,7 +110,7 @@ public class FileCopyManager {
         for (File src : sources) {
             if (src.isDirectory() && isSelfOrDescendant(src, destDir)) {
                 return new BatchResult(false, 0, 0, sources.size(),
-                        "Cannot copy folder "" + src.getName() + "" into itself or its subfolder");
+                        "Cannot copy folder \"" + src.getName() + "\" into itself or its subfolder");
             }
         }
 

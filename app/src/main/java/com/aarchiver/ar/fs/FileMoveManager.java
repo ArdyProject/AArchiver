@@ -56,7 +56,7 @@ public class FileMoveManager {
         for (File src : sources) {
             if (src.isDirectory() && FileCopyManager.isSelfOrDescendant(src, destDir)) {
                 return new MoveResult(false, 0, 0, sources.size(),
-                        "Cannot move folder "" + src.getName() + "" into itself or its subfolder");
+                        "Cannot move folder \"" + src.getName() + "\" into itself or its subfolder");
             }
         }
 
