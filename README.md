@@ -1,19 +1,16 @@
-# AArchiver — Phase 2 (Advanced File Operations)
+# AArchiver — Phase 2 (Core + Advanced File Operations)
 
 - **Package Name:** `com.aarchiver.ar`
 - **Developer:** ARDY LASRO GANDA SIHOMBING (`ArdyProject`)
 - **Language:** Java (Native Android XML)
 - **Build System:** Gradle + GitHub Actions (`./gradlew assembleDebug`)
 
-## Phase 1 & Phase 2 Implemented Features
-1. Direct launch into `/storage/emulated/0` with real-time Storage (`StatFs`) and RAM (`ActivityManager.MemoryInfo`) telemetry.
-2. Multi-selection engine (`SelectionManager`) supporting files, folders, and mixed selections with Select All, Deselect All, and item counter.
-3. Contextual action toolbar with **Copy**, **Cut**, **Move**, **Delete**, **Share**, and **More** (**Rename**, **Properties**, **Select All**, **Deselect All**).
-4. Persistent clipboard banner (`FileClipboardManager`) supporting cross-folder **Copy -> Paste** and **Cut -> Paste** with dimmed visual indicator for cut items.
-5. Interactive **Move To** destination folder browser (`MoveToDialog`) with parent navigation, inline folder creation, and self/descendant recursion loop protection.
-6. Buffered recursive file/directory Copy (`FileCopyManager`), atomic/cross-volume Move (`FileMoveManager`), and recursive Delete (`FileDeleteManager`) running asynchronously off the main thread.
-7. Real-time operation progress dialog (`OperationProgressManager`) showing active filename, source/destination paths, exact bytes processed, percentage, and cancellation support.
-8. Filename conflict resolution dialog (`FileConflictManager`) with **Replace**, **Skip**, **Rename Automatically**, **Cancel**, and **Apply to all remaining conflicts**.
-9. Single-item **Rename** (`FileRenameManager`) preserving file extensions by default (with optional extension edit toggle) and duplicate name overwrite confirmation.
-10. Native Android **Share** (`FileShareManager`) via `FileProvider` (`ACTION_SEND` / `ACTION_SEND_MULTIPLE`) with Phase 3 notice for folders.
-11. Enhanced **Properties** inspector (`FileProperties`) displaying file/directory metadata, read/write accessibility, and asynchronous recursive folder size & content counts.
+## Implemented Features (Phase 1 + Phase 2)
+1. **Direct Storage Browsing & Telemetry:** Launches directly into `/storage/emulated/0` with live `StatFs` storage and `ActivityManager.MemoryInfo` RAM cards, clickable breadcrumbs, asynchronous directory scanning, and persistent sorting.
+2. **Multi-Selection & Contextual Action Toolbar:** Supports file, folder, and mixed selections with **Copy**, **Cut**, **Move**, **Delete**, **Share**, and **More** (**Rename** for single item, **Properties**, **Select All**, **Deselect All**).
+3. **Application-Level Clipboard (Copy, Cut & Paste):** Queues source items across directory navigation, visually dims cut items, displays a persistent Clipboard Status Bar with one-tap **Paste**, and safely removes cut originals only after destination transfer succeeds.
+4. **Move To Destination Picker:** Interactive folder browser with parent navigation, in-picker folder creation, and circular containment guards preventing moving a folder into itself or its subfolders.
+5. **Recursive Delete & Confirmation:** Confirmation dialog displaying selected item count, item names, and permanent deletion warning with progress and partial-failure reporting.
+6. **Smart Rename:** Preserves file extensions by default, allows explicit extension editing, validates filenames, and requires confirmation before replacing existing files.
+7. **Native Android Sharing:** Shares single (`ACTION_SEND`) and multiple (`ACTION_SEND_MULTIPLE`) files securely via `FileProvider` content URIs without exposing raw filesystem paths.
+8. **File Conflict Management & Real Operation Progress:** Reusable conflict dialog (**Replace**, **Skip**, **Rename Auto**, **Cancel**, plus *Apply to all*) and real-time progress dialog with byte counters and cancellation support.
