@@ -14,7 +14,7 @@ import com.google.android.material.button.MaterialButton;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Reusable modal progress dialog for Copy, Cut/Move, Paste, and Delete operations.
+ * Reusable modal progress dialog for file and archive operations.
  * Reports actual byte/item progress from background threads and supports safe cancellation.
  */
 public class OperationProgressManager {
@@ -138,7 +138,9 @@ public class OperationProgressManager {
             } else {
                 progressBar.setIndeterminate(true);
                 tvPercent.setText("");
-                tvBytes.setText("");
+                tvBytes.setText(processedBytes > 0
+                        ? Formatter.formatShortFileSize(activity, processedBytes)
+                        : "");
             }
 
             if (totalItems > 0) {

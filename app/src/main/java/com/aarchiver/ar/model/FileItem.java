@@ -102,6 +102,7 @@ public class FileItem {
             case "7z":
             case "rar":
             case "tar":
+            case "tgz":
             case "gz":
             case "bz2":
             case "xz":

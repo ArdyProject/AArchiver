@@ -29,6 +29,7 @@ import androidx.core.content.FileProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.aarchiver.ar.archive.ArchiveFormatDetector;
 import com.aarchiver.ar.fs.FileClipboardManager;
 import com.aarchiver.ar.fs.FileCopyManager;
 import com.aarchiver.ar.fs.FileCreation;
@@ -41,6 +42,7 @@ import com.aarchiver.ar.fs.FileShareManager;
 import com.aarchiver.ar.model.FileItem;
 import com.aarchiver.ar.system.RamInfo;
 import com.aarchiver.ar.system.StorageInfo;
+import com.aarchiver.ar.ui.ArchiveDialogManager;
 import com.aarchiver.ar.ui.BreadcrumbAdapter;
 import com.aarchiver.ar.ui.FileAdapter;
 import com.aarchiver.ar.ui.FolderPickerAdapter;
@@ -62,7 +64,7 @@ import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Main screen of AArchiver (Phase 1 + Phase 2).
+ * Main screen of AArchiver (Phase 1, Phase 2, and Phase 3 archive actions).
  * Launches directly into /storage/emulated/0 with real Storage/RAM telemetry,
  * directory navigation, breadcrumb jumping, single-tap actions, multi-selection,
  * contextual toolbar (Copy, Cut, Move, Delete, Share, More), clipboard bar,
@@ -731,6 +733,11 @@ public class MainActivity extends AppCompatActivity implements
                     showRenameDialog(selected.get(0));
                 }
                 return true;
+            } else if (id == R.id.menu_sel_compress) {
+                List<File> sources = new ArrayList<>();
+                for (FileItem selected : fileAdapter.getSelectedItems()) sources.add(selected.toFile());
+                ArchiveDialogManager.showCreate(this, sources, fileOperationManager, this::onArchiveOperationFinished);
+                return true;
             } else if (id == R.id.menu_sel_properties) {
                 List<FileItem> selected = fileAdapter.getSelectedItems();
                 if (selected.size() == 1) {
@@ -863,7 +870,9 @@ public class MainActivity extends AppCompatActivity implements
         TextView tvName = sheetView.findViewById(R.id.tv_sheet_file_name);
         TextView tvMeta = sheetView.findViewById(R.id.tv_sheet_file_meta);
         View rowOpen = sheetView.findViewById(R.id.row_action_open);
+        View rowArchive = sheetView.findViewById(R.id.row_action_archive);
         View rowProperties = sheetView.findViewById(R.id.row_action_properties);
+        rowArchive.setVisibility(item.getCategory() == FileItem.Category.ARCHIVE ? View.VISIBLE : View.GONE);
 
         tvName.setText(item.getName());
         String formattedSize = Formatter.formatShortFileSize(this, item.getSizeBytes());
@@ -883,8 +892,70 @@ public class MainActivity extends AppCompatActivity implements
             showPropertiesDialog(item);
         });
 
+        rowArchive.setOnClickListener(v -> {
+            dialog.dismiss();
+            showArchiveActions(item);
+        });
+
         dialog.setContentView(sheetView);
         dialog.show();
+    }
+
+    private void showArchiveActions(FileItem item) {
+        ArchiveFormatDetector.Format format = ArchiveFormatDetector.detect(item.toFile());
+        if (!format.canExtract) {
+            int message = format == ArchiveFormatDetector.Format.RAR
+                    ? R.string.archive_rar_unavailable : R.string.archive_unsupported;
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            return;
+        }
+        PopupMenu popup = new PopupMenu(this, toolbarMain);
+        popup.getMenu().add(0, 1, 0, R.string.archive_extract_here);
+        popup.getMenu().add(0, 2, 1, R.string.archive_extract_to);
+        popup.getMenu().add(0, 3, 2, R.string.archive_extract_new_folder);
+        popup.getMenu().add(0, 4, 3, R.string.archive_test);
+        popup.setOnMenuItemClickListener(menuItem -> {
+            File parent = item.toFile().getParentFile();
+            if (parent == null) parent = new File(FileNavigation.ROOT_PATH);
+            if (menuItem.getItemId() == 1 || menuItem.getItemId() == 2) {
+                ArchiveDialogManager.showExtract(this, item.toFile(), parent,
+                        fileOperationManager, this::onArchiveOperationFinished);
+                return true;
+            }
+            if (menuItem.getItemId() == 3) {
+                File newFolder = new File(parent, archiveFolderName(item.toFile(), format));
+                ArchiveDialogManager.showExtract(this, item.toFile(), newFolder,
+                        fileOperationManager, this::onArchiveOperationFinished);
+                return true;
+            }
+            if (menuItem.getItemId() == 4) {
+                ArchiveDialogManager.showTest(this, item.toFile(), fileOperationManager,
+                        this::onArchiveOperationFinished);
+                return true;
+            }
+            return false;
+        });
+        popup.show();
+    }
+
+    private String archiveFolderName(File archive, ArchiveFormatDetector.Format format) {
+        String name = archive.getName();
+        String lower = name.toLowerCase(Locale.ROOT);
+        if (lower.endsWith(".tgz")) return name.substring(0, name.length() - 4);
+        if (!format.suffix.isEmpty() && lower.endsWith(format.suffix)) {
+            return name.substring(0, name.length() - format.suffix.length());
+        }
+        return name;
+    }
+
+    private void onArchiveOperationFinished(boolean changed, String message) {
+        if (message != null && !message.isEmpty()) {
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+        }
+        if (changed) {
+            refreshSystemMetrics();
+            loadCurrentDirectory();
+        }
     }
 
     private void openFileWithExternalApp(FileItem item) {

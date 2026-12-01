@@ -35,6 +35,15 @@
     <string name="action_share">Share</string>
     <string name="action_more">More</string>
     <string name="action_rename">Rename</string>
+    <string name="action_compress">Compress</string>
+    <string name="archive_actions">Archive actions</string>
+    <string name="archive_actions_desc">Extract, test, and inspect supported archives</string>
+    <string name="archive_extract_here">Extract Here</string>
+    <string name="archive_extract_to">Extract To…</string>
+    <string name="archive_extract_new_folder">Extract to New Folder</string>
+    <string name="archive_test">Test Archive</string>
+    <string name="archive_unsupported">This archive format is not supported for extraction.</string>
+    <string name="archive_rar_unavailable">RAR extraction is unavailable in this build because a compatible RAR library could not be included under an acceptable license.</string>
 
     <!-- Clipboard Status Bar -->
     <string name="clipboard_copy_status">Copy: %1$d item(s) ready</string>
@@ -67,8 +76,8 @@
 
     <!-- Share -->
     <string name="share_chooser_title">Share via</string>
-    <string name="share_folder_phase3_notice">Folders cannot be shared directly as files. Archive sharing will be available in Phase 3.</string>
-    <string name="share_folders_excluded_notice">Selected folders were skipped (archive sharing belongs to Phase 3)</string>
+    <string name="share_folder_phase3_notice">Folders cannot be shared directly. Compress them into an archive first.</string>
+    <string name="share_folders_excluded_notice">Selected folders were not shared. Compress them into an archive first.</string>
     <string name="share_failed">Unable to share selected file(s)</string>
 
     <!-- Conflict Dialog -->
