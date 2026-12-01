@@ -26,6 +26,6 @@ R8 minification and resource shrinking remain enabled for release builds. The ac
 
 ## Build and delivery
 
-The existing GitHub Actions workflow (`.github/workflows/build.yml`) runs on push, pull request, and manual dispatch. It builds with `./gradlew assembleDebug`, reports the APK size, and uploads `app/build/outputs/apk/debug/app-debug.apk` as the `AArchiver-Phase2-debug-apk` artifact. The archive round-trip tests are included under `app/src/test`, but are not yet invoked by that preserved workflow.
+The existing GitHub Actions workflow (`.github/workflows/build.yml`) runs on push, pull request, and manual dispatch. `assembleDebug` is configured to run `testDebugUnitTest` first, then build, report the APK size, and upload `app/build/outputs/apk/debug/app-debug.apk` as the existing `AArchiver-Phase2-debug-apk` artifact.
 
 The agent sandbox has no installed JDK or Android SDK, so local Gradle execution and APK-size measurement were unavailable. This GitHub App lacks permission to modify workflow files; the existing workflow is being preserved, and its build/artifact result must be checked after the feature branch push.
