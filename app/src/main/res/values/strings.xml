@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AArchiver</string>
+    <string name="internal_storage">Internal Storage</string>
+    <string name="storage_label">STORAGE</string>
+    <string name="ram_label">RAM</string>
+    <string name="search_placeholder_msg">Search will be implemented in Phase 5</string>
+    <string name="empty_folder_title">Empty Directory</string>
+    <string name="empty_folder_subtitle">No files or folders in this location</string>
+    <string name="permission_title">Storage Access Required</string>
+    <string name="permission_subtitle">Grant storage permission to browse and manage internal storage files.</string>
+    <string name="grant_permission">Grant Access</string>
+    <string name="inaccessible_title">Directory Inaccessible</string>
+    <string name="inaccessible_subtitle">System restrictions prevent reading this directory.</string>
+    <string name="go_back">Go Up</string>
+    <string name="action_open">Open</string>
+    <string name="action_properties">Properties</string>
+    <string name="create_folder">Create Folder</string>
+    <string name="create_file">Create File</string>
+    <string name="sort_by">Sort By</string>
+    <string name="folders_first">Folders First</string>
+    <string name="refresh">Refresh</string>
+</resources>
