@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/menu_archive_extract_all"
+        android:title="@string/archive_extract_all" />
+
+    <item
+        android:id="@+id/menu_archive_extract_folder"
+        android:title="@string/archive_extract_current_folder" />
+
+    <item
+        android:id="@+id/menu_archive_sort"
+        android:title="@string/action_sort" />
+
+    <item
+        android:id="@+id/menu_archive_test"
+        android:title="@string/archive_test" />
+
+    <item
+        android:id="@+id/menu_archive_properties"
+        android:title="@string/archive_properties" />
+
+    <item
+        android:id="@+id/menu_archive_refresh"
+        android:title="@string/archive_refresh_reopen" />
+
+    <item
+        android:id="@+id/menu_archive_close"
+        android:title="@string/archive_close" />
+
+</menu>

@@ -35,6 +35,15 @@
     <string name="action_share">Share</string>
     <string name="action_more">More</string>
     <string name="action_rename">Rename</string>
+    <string name="action_compress">Compress</string>
+    <string name="archive_actions">Archive actions</string>
+    <string name="archive_actions_desc">Extract, test, and inspect supported archives</string>
+    <string name="archive_extract_here">Extract Here</string>
+    <string name="archive_extract_to">Extract To…</string>
+    <string name="archive_extract_new_folder">Extract to New Folder</string>
+    <string name="archive_test">Test Archive</string>
+    <string name="archive_unsupported">This archive format is not supported for extraction.</string>
+    <string name="archive_rar_unavailable">RAR extraction is unavailable in this build because a compatible RAR library could not be included under an acceptable license.</string>
 
     <!-- Clipboard Status Bar -->
     <string name="clipboard_copy_status">Copy: %1$d item(s) ready</string>
@@ -67,8 +76,8 @@
 
     <!-- Share -->
     <string name="share_chooser_title">Share via</string>
-    <string name="share_folder_phase3_notice">Folders cannot be shared directly as files. Archive sharing will be available in Phase 3.</string>
-    <string name="share_folders_excluded_notice">Selected folders were skipped (archive sharing belongs to Phase 3)</string>
+    <string name="share_folder_phase3_notice">Folders cannot be shared directly. Compress them into an archive first.</string>
+    <string name="share_folders_excluded_notice">Selected folders were not shared. Compress them into an archive first.</string>
     <string name="share_failed">Unable to share selected file(s)</string>
 
     <!-- Conflict Dialog -->
@@ -137,4 +146,39 @@
     <string name="inaccessible_dir_title">Directory inaccessible</string>
     <string name="inaccessible_dir_subtitle">Android system restrictions prevent reading this directory.</string>
     <string name="btn_go_back">Go Back</string>
+
+    <!-- Phase 4: Archive Browser -->
+    <string name="archive_browse_action">Browse Archive</string>
+    <string name="archive_browse_desc">Inspect folders and entries without extracting</string>
+    <string name="archive_extract_all">Extract All</string>
+    <string name="archive_extract_current_folder">Extract Current Folder</string>
+    <string name="archive_extract_selected">Extract Selected</string>
+    <string name="archive_copy_to_storage">Copy to Storage</string>
+    <string name="archive_properties">Archive Properties</string>
+    <string name="archive_refresh_reopen">Refresh / Reopen</string>
+    <string name="archive_close">Close Archive</string>
+    <string name="archive_search_hint">Search filename, extension, or path…</string>
+    <string name="archive_single_stream_notice">Single-stream compressed format: contains one compressed stream rather than a multi-entry directory.</string>
+    <string name="archive_empty_subtitle">This archive folder contains no entries</string>
+    <string name="archive_search_empty_title">No matching entries</string>
+    <string name="archive_search_empty_subtitle">Try another filename, extension, or folder path</string>
+    <string name="archive_retry">Retry</string>
+    <string name="archive_entry_encrypted">Encrypted entry</string>
+    <string name="archive_open_external">Open Externally</string>
+    <string name="archive_entry_open_preview">Open / Preview</string>
+    <string name="archive_entry_extract">Extract Entry…</string>
+    <string name="archive_open_containing_folder">Open Containing Folder</string>
+    <string name="archive_password_required_title">Password Required</string>
+    <string name="archive_password_retry_title">Enter Password Again</string>
+    <string name="archive_password_subtitle">Enter the password for "%1$s"</string>
+    <string name="archive_password_incorrect">Incorrect password. Please try again.</string>
+    <string name="archive_password_empty">Enter a password to unlock</string>
+    <string name="archive_password_hint">Archive password</string>
+    <string name="pwd_show">Show</string>
+    <string name="pwd_hide">Hide</string>
+    <string name="btn_unlock">Unlock</string>
+    <string name="archive_extract_to_folder_title">Extract to External Storage</string>
+    <string name="btn_extract_here">Extract Here</string>
+    <string name="archive_unsafe_entry_blocked">Blocked unsafe or symbolic link entry for security</string>
+    <string name="archive_share_folders_excluded">Folders cannot be shared directly. Extract or compress them first.</string>
 </resources>
