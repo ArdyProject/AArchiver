@@ -24,9 +24,11 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-34' 'build-tools;34.0.0'
 
       - name: Accept Android SDK Licenses
-        run: yes | sdkmanager --licenses || true
+        run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
 
       - name: Setup Gradle & Verify Wrapper
         uses: gradle/actions/setup-gradle@v4
