@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <external-path
+        name="external_storage"
+        path="." />
+    <cache-path
+        name="archive_preview"
+        path="archive-preview/" />
+    <root-path
+        name="root_storage"
+        path="." />
+</paths>

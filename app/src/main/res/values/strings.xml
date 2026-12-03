@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AArchiver</string>
+    <string name="internal_storage_root">Internal Storage</string>
+
+    <!-- Header & Menu -->
+    <string name="action_search">Search</string>
+    <string name="action_sort">Sort by</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_paste">Paste</string>
+    <string name="search_phase5_notice">Search engine will be available in Phase 5</string>
+
+    <!-- System Monitors -->
+    <string name="label_storage">STORAGE</string>
+    <string name="label_ram">RAM</string>
+    <string name="metrics_placeholder">Calculating…</string>
+
+    <!-- File Actions Bottom Sheet -->
+    <string name="action_open">Open</string>
+    <string name="action_open_desc">Open with an installed application</string>
+    <string name="action_properties">Properties</string>
+    <string name="action_properties_desc">View file metadata and path details</string>
+    <string name="no_app_to_open">No installed application can open this file type</string>
+    <string name="cannot_open_file">Unable to open file</string>
+
+    <!-- Contextual Selection Toolbar -->
+    <string name="selected_count">%1$d selected</string>
+    <string name="select_all">Select All</string>
+    <string name="deselect_all">Deselect All</string>
+    <string name="clear_selection">Exit selection mode</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_cut">Cut</string>
+    <string name="action_move">Move</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_share">Share</string>
+    <string name="action_more">More</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_compress">Compress</string>
+    <string name="archive_actions">Archive actions</string>
+    <string name="archive_actions_desc">Extract, test, and inspect supported archives</string>
+    <string name="archive_extract_here">Extract Here</string>
+    <string name="archive_extract_to">Extract To…</string>
+    <string name="archive_extract_new_folder">Extract to New Folder</string>
+    <string name="archive_test">Test Archive</string>
+    <string name="archive_unsupported">This archive format is not supported for extraction.</string>
+    <string name="archive_rar_unavailable">RAR extraction is unavailable in this build because a compatible RAR library could not be included under an acceptable license.</string>
+
+    <!-- Clipboard Status Bar -->
+    <string name="clipboard_copy_status">Copy: %1$d item(s) ready</string>
+    <string name="clipboard_cut_status">Cut: %1$d item(s) ready</string>
+    <string name="clipboard_cleared">Clipboard cleared</string>
+    <string name="btn_paste_here">Paste</string>
+
+    <!-- Move To Dialog -->
+    <string name="move_to_title">Move To</string>
+    <string name="btn_move_here">Move Here</string>
+    <string name="move_up_folder">Parent Folder</string>
+    <string name="move_empty_subfolders">No subfolders in this directory</string>
+    <string name="move_same_folder_notice">Items are already in this folder</string>
+    <string name="move_self_descendant_error">Cannot move a folder into itself or its subfolder</string>
+
+    <!-- Delete Confirmation Dialog -->
+    <string name="delete_confirm_title">Delete %1$d item(s)?</string>
+    <string name="delete_confirm_single_title">Delete "%1$s"?</string>
+    <string name="delete_permanent_warning">This action may be permanent. Selected files and folder contents will be removed from storage.</string>
+    <string name="btn_delete">Delete</string>
+
+    <!-- Rename Dialog -->
+    <string name="rename_title">Rename</string>
+    <string name="rename_preserve_ext">Preserve extension (.%1$s)</string>
+    <string name="rename_overwrite_title">Name already exists</string>
+    <string name="rename_overwrite_message">"%1$s" already exists in this folder. Replace it?</string>
+    <string name="btn_rename">Rename</string>
+    <string name="btn_replace">Replace</string>
+    <string name="rename_success">Renamed successfully</string>
+
+    <!-- Share -->
+    <string name="share_chooser_title">Share via</string>
+    <string name="share_folder_phase3_notice">Folders cannot be shared directly. Compress them into an archive first.</string>
+    <string name="share_folders_excluded_notice">Selected folders were not shared. Compress them into an archive first.</string>
+    <string name="share_failed">Unable to share selected file(s)</string>
+
+    <!-- Conflict Dialog -->
+    <string name="conflict_title">Filename Conflict</string>
+    <string name="conflict_message">An item named "%1$s" already exists in the destination folder.</string>
+    <string name="conflict_source_label">Source:</string>
+    <string name="conflict_dest_label">Existing:</string>
+    <string name="conflict_apply_all">Apply to all remaining conflicts</string>
+    <string name="btn_skip">Skip</string>
+    <string name="btn_rename_auto">Rename Auto</string>
+
+    <!-- Operation Progress Dialog -->
+    <string name="op_copying">Copying Files</string>
+    <string name="op_moving">Moving Files</string>
+    <string name="op_deleting">Deleting Items</string>
+    <string name="op_calculating">Calculating…</string>
+    <string name="op_from">From:</string>
+    <string name="op_to">To:</string>
+    <string name="op_cancelling">Cancelling…</string>
+
+    <!-- Properties Dialog -->
+    <string name="properties_title">Properties</string>
+    <string name="properties_multi_title">Selection Properties</string>
+    <string name="prop_filename">Filename</string>
+    <string name="prop_full_path">Full Path</string>
+    <string name="prop_extension">Extension</string>
+    <string name="prop_size">File Size</string>
+    <string name="prop_modified">Last Modified</string>
+    <string name="prop_type">File Type</string>
+    <string name="prop_is_directory">Is Directory</string>
+    <string name="prop_contents">Contents</string>
+    <string name="prop_permissions">Accessibility</string>
+    <string name="prop_no_extension">None</string>
+    <string name="btn_close">Close</string>
+
+    <!-- FAB Actions -->
+    <string name="fab_create_desc">Create new folder or file</string>
+    <string name="create_new_title">Create New</string>
+    <string name="create_folder">Create Folder</string>
+    <string name="create_folder_desc">Create a new directory in current path</string>
+    <string name="create_file">Create File</string>
+    <string name="create_file_desc">Create an empty file with extension</string>
+    <string name="hint_folder_name">Folder name</string>
+    <string name="hint_file_name">File name (e.g. notes.txt)</string>
+    <string name="btn_create">Create</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="folder_created">Folder created</string>
+    <string name="file_created">File created</string>
+
+    <!-- Sorting -->
+    <string name="sort_title">Sort Files</string>
+    <string name="sort_name_az">Name (A–Z)</string>
+    <string name="sort_name_za">Name (Z–A)</string>
+    <string name="sort_largest">Largest first</string>
+    <string name="sort_smallest">Smallest first</string>
+    <string name="sort_newest">Newest first</string>
+    <string name="sort_oldest">Oldest first</string>
+    <string name="sort_folders_first">Folders first</string>
+
+    <!-- Empty, Permission & Error States -->
+    <string name="empty_folder_title">Empty folder</string>
+    <string name="empty_folder_subtitle">No files or subdirectories in this location</string>
+    <string name="permission_required_title">Storage access required</string>
+    <string name="permission_required_subtitle">Grant storage permission to browse and manage files in internal shared storage.</string>
+    <string name="btn_grant_permission">Grant Permission</string>
+    <string name="inaccessible_dir_title">Directory inaccessible</string>
+    <string name="inaccessible_dir_subtitle">Android system restrictions prevent reading this directory.</string>
+    <string name="btn_go_back">Go Back</string>
+
+    <!-- Archive Browser (Phase 4) -->
+    <string name="archive_loading">Reading archive…</string>
+    <string name="archive_loading_count">Reading archive… %1$d entries</string>
+    <string name="archive_search_hint">Search names, extensions, folders</string>
+    <string name="archive_search_results">%1$d results</string>
+    <string name="archive_search_results_limited">Showing %1$d of %2$d results</string>
+    <string name="archive_search_empty">No matching entries</string>
+    <string name="archive_search_searching">Searching…</string>
+    <string name="archive_folder_items">%1$d items</string>
+    <string name="archive_folder_one_item">1 item</string>
+    <string name="archive_folder_empty_item">Empty folder</string>
+    <string name="archive_entry_packed">%1$s packed</string>
+    <string name="archive_menu_extract_all">Extract All</string>
+    <string name="archive_menu_extract_folder">Extract Current Folder</string>
+    <string name="archive_menu_properties">Archive Properties</string>
+    <string name="archive_menu_refresh">Refresh Archive</string>
+    <string name="archive_menu_close">Close Archive</string>
+    <string name="archive_selection_extract">Extract selected</string>
+    <string name="archive_selection_copy_to">Copy to external storage</string>
+    <string name="archive_action_extract_entry">Extract…</string>
+    <string name="archive_action_preview_text">Preview as text</string>
+    <string name="archive_action_show_folder">Show in folder</string>
+    <string name="archive_destination_title">Extract to</string>
+    <string name="archive_extracting_selected">Extracting selected items</string>
+    <string name="archive_preparing_entry">Preparing %1$s</string>
+    <string name="archive_preparing_share">Preparing files to share</string>
+    <string name="archive_password_title">Password required</string>
+    <string name="archive_password_message">Enter the password for %1$s.</string>
+    <string name="archive_password_wrong">That password did not work. Try again.</string>
+    <string name="archive_password_hint">Password</string>
+    <string name="archive_password_show">Show</string>
+    <string name="archive_password_hide">Hide</string>
+    <string name="archive_password_unlock">Unlock</string>
+    <string name="archive_password_cancelled">Password entry cancelled.</string>
+    <string name="archive_encrypted_notice">%1$d entries are password protected. The password is only asked for when you extract or open them.</string>
+    <string name="archive_unsafe_notice">%1$d entries with unsafe paths are hidden and will never be extracted.</string>
+    <string name="archive_links_notice">%1$d links or special files are listed but never extracted.</string>
+    <string name="archive_truncated_notice">This archive has more entries than can be listed. Only the first %1$d are shown. Use Extract All to extract everything.</string>
+    <string name="archive_error_title">Cannot open this archive</string>
+    <string name="archive_error_retry">Try again</string>
+    <string name="archive_extract_nothing">Nothing selected to extract.</string>
+    <string name="archive_share_files_only">Folders were skipped: only files can be shared from an archive.</string>
+    <string name="archive_share_too_large">These files are too large to share from an archive. Extract them first.</string>
+    <string name="archive_share_nothing">Select at least one file to share.</string>
+    <string name="archive_entry_unsafe_link">Links and special files cannot be extracted or opened.</string>
+    <string name="archive_temp_failed">Could not prepare a temporary copy of this entry.</string>
+    <string name="archive_properties_title">Archive Properties</string>
+    <string name="archive_entry_properties_title">Entry Properties</string>
+    <string name="archive_text_preview_title">Text preview</string>
+    <string name="archive_text_preview_truncated">Showing only the first %1$d KB of this file.</string>
+    <string name="archive_text_preview_binary">This file does not look like text. Use Open instead.</string>
+    <string name="archive_text_preview_failed">Could not read this entry as text.</string>
+    <string name="prop_archive_name">Archive</string>
+    <string name="prop_archive_format">Format</string>
+    <string name="prop_archive_size">Archive size</string>
+    <string name="prop_archive_entries">Total entries</string>
+    <string name="prop_archive_files">Files</string>
+    <string name="prop_archive_folders">Folders</string>
+    <string name="prop_compressed_size">Compressed size</string>
+    <string name="prop_uncompressed_size">Uncompressed size</string>
+    <string name="prop_compression">Compression</string>
+    <string name="prop_encrypted">Password protected</string>
+    <string name="prop_crc">CRC-32</string>
+    <string name="prop_internal_path">Path in archive</string>
+    <string name="prop_not_available">Not available</string>
+    <string name="prop_calculating">Calculating…</string>
+    <string name="prop_yes">Yes</string>
+    <string name="prop_no">No</string>
+    <string name="prop_link_note">Link or special file (never extracted)</string>
+    <string name="prop_encrypted_entries">Password protected entries</string>
+    <string name="prop_hidden_entries">Hidden unsafe entries</string>
+    <string name="prop_compression_ratio">%1$s of original size</string>
+    <string name="prop_size_partial">%1$s (some sizes are not recorded)</string>
+    <string name="action_file_actions">File actions</string>
+    <string name="archive_info_line1">%1$s • %2$s • %3$d entries (%4$d files, %5$d folders)</string>
+    <string name="archive_info_sizes">Compressed %1$s • Uncompressed %2$s</string>
+    <string name="archive_info_uncompressed_only">Uncompressed %1$s</string>
+    <string name="archive_info_sizes_unknown">This format does not record file sizes</string>
+    <string name="archive_sevenz_encrypted_notice">Encrypted 7Z entries cannot be extracted or opened in this build.</string>
+    <string name="archive_destination_not_writable">This folder is not writable. Choose another folder.</string>
+    <string name="archive_extraction_problems_title">Extraction finished with problems</string>
+    <string name="archive_extraction_failed_title">Extraction failed</string>
+    <string name="archive_scan_cancelled">Cancelled</string>
+    <string name="archive_properties_hidden">Hidden entries</string>
+    <string name="prop_extension_none">None</string>
+</resources>
