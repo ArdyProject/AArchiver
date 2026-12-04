@@ -9,6 +9,10 @@ import static org.junit.Assert.fail;
 
 import com.aarchiver.ar.fs.FileNavigation;
 
+import net.lingala.zip4j.ZipFile;
+import net.lingala.zip4j.model.ZipParameters;
+import net.lingala.zip4j.model.enums.AesKeyStrength;
+import net.lingala.zip4j.model.enums.EncryptionMethod;
 import org.apache.commons.compress.archivers.sevenz.SevenZArchiveEntry;
 import org.apache.commons.compress.archivers.sevenz.SevenZOutputFile;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
@@ -370,6 +374,70 @@ public class ArchiveBrowserTest {
         assertEquals(ArchiveExtractor.Status.SUCCESS, good.status);
         assertEquals("hello readme", read(new File(destination, "readme.txt")));
         assertEquals("password array is wiped after use", '\0', password[0]);
+    }
+
+    @Test public void passwordInputIsOnlyOfferedForZipsThatReallyAreEncrypted() throws Exception {
+        for (ArchiveFormatDetector.Format format : BROWSABLE) {
+            assertFalse(format.label + " without a password",
+                    ArchiveManager.isPasswordProtected(fixtureArchive(format, null)));
+        }
+        File plainZip = fixtureArchive(ArchiveFormatDetector.Format.ZIP, null);
+        assertEquals("no encrypted entries are reported for a plain ZIP", 0,
+                ArchiveReader.scan(plainZip, null, null).encryptedCount());
+        assertTrue(ArchiveManager.isPasswordProtected(fixtureArchive(ArchiveFormatDetector.Format.ZIP, "secret".toCharArray())));
+
+        // A plain ZIP never asks for a password, whether or not the caller happens to pass one.
+        for (char[] supplied : new char[][]{null, "unneeded".toCharArray()}) {
+            File out = temporary.newFolder();
+            ArchiveExtractor.Report report = extract(plainZip, Collections.singleton("docs/readme.txt"), "docs", out, supplied);
+            assertEquals(ArchiveExtractor.Status.SUCCESS, report.status);
+            assertEquals("hello readme", read(new File(out, "readme.txt")));
+        }
+
+        File missing = new File(temporary.getRoot(), "missing.zip");
+        File empty = temporary.newFile("empty-check.zip");
+        File garbage = new File(temporary.getRoot(), "garbage.zip");
+        Files.write(garbage.toPath(), "not a zip at all".getBytes(StandardCharsets.UTF_8));
+        assertFalse(ArchiveManager.isPasswordProtected(missing));
+        assertFalse(ArchiveManager.isPasswordProtected(empty));
+        assertFalse(ArchiveManager.isPasswordProtected(garbage));
+        assertFalse(ArchiveManager.isPasswordProtected(null));
+    }
+
+    @Test public void zipWithSomeEncryptedEntriesOnlyAsksWhenAnEncryptedEntryIsSelected() throws Exception {
+        File plain = temporary.newFile("plain.txt");
+        write(plain, "open");
+        File secret = temporary.newFile("secret.txt");
+        write(secret, "closed");
+        File mixed = new File(temporary.getRoot(), "mixed.zip");
+        new ZipFile(mixed).addFile(plain);
+        ZipParameters locked = new ZipParameters();
+        locked.setEncryptFiles(true);
+        locked.setEncryptionMethod(EncryptionMethod.AES);
+        locked.setAesKeyStrength(AesKeyStrength.KEY_STRENGTH_256);
+        new ZipFile(mixed, "pw".toCharArray()).addFile(secret, locked);
+
+        assertTrue(ArchiveManager.isPasswordProtected(mixed));
+        ArchiveIndex index = ArchiveReader.scan(mixed, null, null);
+        assertEquals(1, index.encryptedCount());
+        assertFalse(index.get("plain.txt").isEncrypted());
+        assertTrue(index.get("secret.txt").isEncrypted());
+
+        File out = temporary.newFolder();
+        assertEquals("no password needed for the plain entry", ArchiveExtractor.Status.SUCCESS,
+                extract(mixed, Collections.singleton("plain.txt"), "", out, null).status);
+        assertEquals("open", read(new File(out, "plain.txt")));
+
+        File blocked = temporary.newFolder();
+        assertEquals(ArchiveExtractor.Status.PASSWORD_REQUIRED,
+                extract(mixed, Collections.singleton("secret.txt"), "", blocked, null).status);
+        assertEquals(ArchiveExtractor.Status.PASSWORD_REQUIRED,
+                extract(mixed, Collections.singleton(""), "", blocked, null).status);
+        assertEquals(0, blocked.list().length);
+
+        assertEquals(ArchiveExtractor.Status.SUCCESS,
+                extract(mixed, Collections.singleton("secret.txt"), "", blocked, "pw".toCharArray()).status);
+        assertEquals("closed", read(new File(blocked, "secret.txt")));
     }
 
     @Test public void plainSevenZipIsNotMistakenForEncrypted() throws Exception {

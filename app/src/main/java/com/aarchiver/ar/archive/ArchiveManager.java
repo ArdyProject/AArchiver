@@ -68,6 +68,21 @@ public final class ArchiveManager {
 
     private ArchiveManager() {}
 
+    /**
+     * True only for a ZIP that contains at least one password-protected entry. Reads the ZIP central
+     * directory only (no entry data). Every other case (another format, no encrypted entries, an unreadable
+     * or damaged file) returns false, so the UI never offers a password input without a reason.
+     */
+    public static boolean isPasswordProtected(File archive) {
+        if (archive == null || !archive.isFile() || archive.length() == 0) return false;
+        if (ArchiveFormatDetector.detect(archive) != ArchiveFormatDetector.Format.ZIP) return false;
+        try {
+            return new ZipFile(archive).isEncrypted();
+        } catch (Exception | OutOfMemoryError error) {
+            return false;
+        }
+    }
+
     public static List<ArchiveFormatDetector.Format> creationFormats() {
         List<ArchiveFormatDetector.Format> formats = new ArrayList<>();
         for (ArchiveFormatDetector.Format format : ArchiveFormatDetector.Format.values()) {

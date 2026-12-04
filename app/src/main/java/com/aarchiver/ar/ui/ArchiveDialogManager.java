@@ -8,6 +8,7 @@ import android.text.method.HideReturnsTransformationMethod;
 import android.text.method.PasswordTransformationMethod;
 import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
@@ -21,6 +22,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 
 public final class ArchiveDialogManager {
     public interface CompletionListener { void onCompleted(boolean changed, String message); }
@@ -142,9 +144,9 @@ public final class ArchiveDialogManager {
         EditText password = field(activity, "ZIP password (if required)", "");
         password.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         add(content, "Extract to", destination);
-        LinearLayout passwordControls = passwordGroup(activity, "ZIP password", password);
-        passwordControls.setVisibility(ArchiveFormatDetector.detect(archive)
-                == ArchiveFormatDetector.Format.ZIP ? View.VISIBLE : View.GONE);
+        // The password input stays hidden unless the ZIP really contains encrypted entries.
+        final LinearLayout passwordControls = passwordGroup(activity, "ZIP password", password);
+        passwordControls.setVisibility(View.GONE);
         content.addView(passwordControls);
         TextView hint = note(activity);
         hint.setText("Existing files are never overwritten without a conflict choice.");
@@ -168,6 +170,7 @@ public final class ArchiveDialogManager {
                     (changed, message) -> { if (listener != null) listener.onCompleted(changed, message); });
         }));
         dialog.show();
+        revealPasswordInputIfNeeded(activity, archive, dialog, passwordControls);
     }
 
     public static void showTest(Activity activity, File archive, FileOperationManager operations,
@@ -175,9 +178,8 @@ public final class ArchiveDialogManager {
         LinearLayout content = container(activity);
         EditText password = field(activity, "ZIP password (if required)", "");
         password.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        LinearLayout passwordControls = passwordGroup(activity, "ZIP password", password);
-        passwordControls.setVisibility(ArchiveFormatDetector.detect(archive)
-                == ArchiveFormatDetector.Format.ZIP ? View.VISIBLE : View.GONE);
+        final LinearLayout passwordControls = passwordGroup(activity, "ZIP password", password);
+        passwordControls.setVisibility(View.GONE);
         content.addView(passwordControls);
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle("Test archive")
@@ -193,6 +195,40 @@ public final class ArchiveDialogManager {
                     (changed, message) -> { if (listener != null) listener.onCompleted(changed, message); });
         }));
         dialog.show();
+        revealPasswordInputIfNeeded(activity, archive, dialog, passwordControls);
+    }
+
+    /**
+     * Looks inside the archive off the UI thread and shows the password input only when it is a ZIP with
+     * encrypted entries. The confirm button waits for the answer (normally a few milliseconds), so a
+     * password-protected ZIP can never be started before its password field exists.
+     */
+    private static void revealPasswordInputIfNeeded(final Activity activity, final File archive,
+                                                    final AlertDialog dialog, final View passwordControls) {
+        if (ArchiveFormatDetector.detect(archive) != ArchiveFormatDetector.Format.ZIP) return;
+        final Button confirm = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        if (confirm != null) confirm.setEnabled(false);
+        checkPasswordNeeded(activity, archive, needed -> {
+            if (!dialog.isShowing()) return;
+            passwordControls.setVisibility(needed ? View.VISIBLE : View.GONE);
+            if (confirm != null) confirm.setEnabled(true);
+        });
+    }
+
+    private static void checkPasswordNeeded(final Activity activity, final File archive,
+                                            final Consumer<Boolean> onResult) {
+        Thread checker = new Thread(() -> {
+            boolean needed = false;
+            try {
+                needed = ArchiveManager.isPasswordProtected(archive);
+            } catch (Throwable ignored) {
+                // Treat an unexpected failure as "no password": the operation itself reports real problems.
+            }
+            final boolean result = needed;
+            activity.runOnUiThread(() -> onResult.accept(result));
+        }, "archive-password-check");
+        checker.setDaemon(true);
+        checker.start();
     }
 
     private static LinearLayout container(Activity activity) {
