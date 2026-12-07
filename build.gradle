@@ -1,0 +1,4 @@
+// Top-level build file for AArchiver (Phase 1)
+plugins {
+    id 'com.android.application' version '8.3.2' apply false
+}

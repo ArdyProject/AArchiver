@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modern Dark Palette with Indigo / Violet accents (not green) -->
+    <color name="background">#0B0E14</color>
+    <color name="card">#151922</color>
+    <color name="border">#252B38</color>
+    <color name="accent">#6366F1</color>          <!-- Indigo -->
+    <color name="accent_secondary">#8B5CF6</color> <!-- Violet -->
+    <color name="accent_subtle">#226366F1</color>
+    <color name="primary_text">#F1F5F9</color>
+    <color name="secondary_text">#94A3B8</color>
+
+    <!-- Semantic / Icon Subtle Tones -->
+    <color name="folder_tint">#818CF8</color>
+    <color name="icon_neutral">#94A3B8</color>
+    <color name="error_text">#F87171</color>
+    <color name="error_bg">#1AF87171</color>
+    <color name="warning_text">#FBBF24</color>
+
+    <!-- Gradient helpers -->
+    <color name="gradient_start">#6366F1</color>
+    <color name="gradient_end">#A855F7</color>
+</resources>

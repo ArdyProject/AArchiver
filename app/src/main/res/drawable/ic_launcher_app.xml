@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Background gradient-like solid -->
+    <path
+        android:fillColor="#0B0E14"
+        android:pathData="M0,0h108v108h-108z" />
+
+    <!-- Soft accent circle behind letter -->
+    <path
+        android:fillColor="#1E1B4B"
+        android:pathData="M54,54m-42,0a42,42 0,1 1,84 0a42,42 0,1 1,-84 0" />
+
+    <!-- Letter A - tall geometric / Anurati-inspired style -->
+    <!-- Left stroke -->
+    <path
+        android:fillColor="#F1F5F9"
+        android:pathData="M32,78 L48,22 L56,22 L40,78 Z" />
+    <!-- Right stroke -->
+    <path
+        android:fillColor="#F1F5F9"
+        android:pathData="M52,22 L68,78 L60,78 L44,22 Z" />
+    <!-- Crossbar of A -->
+    <path
+        android:fillColor="#A5B4FC"
+        android:pathData="M40,52 L60,52 L60,58 L40,58 Z" />
+
+    <!-- Banner / Badge "Ar" at bottom-right -->
+    <path
+        android:fillColor="#6366F1"
+        android:pathData="M62,72 
+            C62,68.5 64.5,66 68,66 
+            L92,66 
+            C95.5,66 98,68.5 98,72 
+            L98,86 
+            C98,89.5 95.5,92 92,92 
+            L68,92 
+            C64.5,92 62,89.5 62,86 Z" />
+
+    <!-- Letter A in banner (small) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M68.5,86 L73,70 L76.5,70 L81,86 L77.8,86 L76.8,82 L72.7,82 L71.7,86 Z
+                          M73.4,79.5 L76.1,79.5 L74.75,74.5 Z" />
+
+    <!-- Letter r in banner -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M83,86 L83,74 L86.2,74 L86.2,76.2 
+                          C86.8,74.8 88,74 89.8,74 
+                          C90.3,74 90.7,74.1 91,74.2 
+                          L91,77.5 
+                          C90.6,77.2 90,77 89.3,77 
+                          C87.5,77 86.2,78.3 86.2,80.5 
+                          L86.2,86 Z" />
+
+</vector>
